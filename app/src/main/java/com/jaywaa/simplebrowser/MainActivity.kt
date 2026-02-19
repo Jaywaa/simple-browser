@@ -22,6 +22,7 @@ import com.jaywaa.simplebrowser.ui.theme.SimpleBrowserTheme
 class MainActivity : ComponentActivity() {
 
     private var webView: WebView? = null
+    private var needsSessionRestart = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,9 +62,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (needsSessionRestart) {
+            needsSessionRestart = false
+            webView?.clearHistory()
+            webView?.loadUrl(HOME_URL)
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         clearSession(webView)
+        needsSessionRestart = true
     }
 
     override fun onDestroy() {

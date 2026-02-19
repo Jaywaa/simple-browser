@@ -210,7 +210,17 @@ fun BrowserScreen(
                     isDialog: Boolean,
                     isUserGesture: Boolean,
                     resultMsg: android.os.Message,
-                ): Boolean = false
+                ): Boolean {
+                    if (!isUserGesture) return false
+
+                    val handler = android.os.Handler(android.os.Looper.getMainLooper()) { msg ->
+                        val url = msg.data?.getString("url")
+                        if (url != null) loadNewWindowUrl(view, url)
+                        true
+                    }
+                    view.requestFocusNodeHref(handler.obtainMessage())
+                    return false
+                }
 
                 override fun onGeolocationPermissionsShowPrompt(
                     origin: String,
@@ -277,7 +287,7 @@ fun BrowserScreen(
         onWebViewCreated(webView)
         var lastScrollY = 0
         var cumulativeDelta = 0
-        val scrollThreshold = 300
+        val scrollThreshold = 400
         webView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
             val dy = scrollY - lastScrollY
             if ((dy > 0 && cumulativeDelta < 0) || (dy < 0 && cumulativeDelta > 0)) {
@@ -785,6 +795,17 @@ private fun resolveInput(input: String): String {
     }
 }
 
+private fun loadNewWindowUrl(view: WebView, url: String) {
+    val host = android.net.Uri.parse(url).host ?: return
+    if (isAdDomain(host)) return
+    val safeUrl = when {
+        url.startsWith("https://") -> url
+        url.startsWith("http://") -> url.replaceFirst("http://", "https://")
+        else -> return
+    }
+    view.loadUrl(safeUrl)
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 private fun configureSettings(settings: WebSettings) {
     settings.apply {
@@ -793,7 +814,7 @@ private fun configureSettings(settings: WebSettings) {
         databaseEnabled = false
         allowFileAccess = false
         allowContentAccess = false
-        setSupportMultipleWindows(false)
+        setSupportMultipleWindows(true)
         mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         cacheMode = WebSettings.LOAD_NO_CACHE
         builtInZoomControls = true
@@ -835,5 +856,4 @@ fun clearSession(webView: WebView?) {
     CookieManager.getInstance().removeAllCookies(null)
     CookieManager.getInstance().flush()
     WebStorage.getInstance().deleteAllData()
-    webView.loadUrl("about:blank")
 }
