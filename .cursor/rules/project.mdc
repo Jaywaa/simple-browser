@@ -1,0 +1,22 @@
+---
+description: Simple Browser project conventions and architecture
+alwaysApply: true
+---
+
+# Simple Browser
+
+Ephemeral Android browser. Single activity, single WebView, Jetpack Compose, dark theme only.
+
+## Rules
+
+- All UI in Compose. WebView is embedded via `AndroidView` in `BrowserScreen.kt`.
+- Never persist user data. No SharedPreferences, no Room, no files. Session wipes on `onStop`.
+- HTTPS only. Block http://, mixed content, bad certs.
+- Deny all device permissions (camera, mic, location, etc).
+- Dark theme only -- never add light schemes or dynamic color.
+- Feature backlog lives in `features.json`. Update `status` field when implementing.
+- Keep `BrowserScreen.kt` as the single source of UI. Extract helpers to small files only when they'd exceed ~50 lines (like `AdBlocker.kt`).
+
+## Build
+
+Min SDK 24, target 36. Kotlin 2.0.21. Compose BOM 2024.09.00. Gradle Kotlin DSL with version catalog at `gradle/libs.versions.toml`.

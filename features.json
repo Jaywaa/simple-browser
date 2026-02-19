@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "title": "Home Button",
+    "status": "pending",
+    "priority": "high",
+    "scope": "BrowserScreen.kt -- NavigationBar composable",
+    "description": "Add a Home icon button (Icons.Filled.Home) to the NavigationBar Row, next to Back/Forward/Refresh. On tap, call webView.loadUrl(HOME_URL) where HOME_URL is the existing constant https://search.brave.com. Reset the URL bar text to match. Place it as the rightmost button in the row so Back/Forward/Refresh ordering isn't disrupted."
+  },
+  {
+    "id": 2,
+    "title": "Pull-to-Refresh",
+    "status": "pending",
+    "priority": "medium",
+    "scope": "BrowserScreen.kt -- wrapping the AndroidView",
+    "description": "Wrap the WebView's AndroidView in a Compose pullToRefresh modifier (Material 3's PullToRefreshBox or the pullToRefreshIndicator API). When triggered, call webView.reload(). The indicator should use MaterialTheme.colorScheme.primary for the spinner color. Be careful not to conflict with the WebView's own vertical scroll -- the pull gesture should only activate when the WebView is scrolled to the top. You may need to use NestedScrollConnection or check webView.scrollY == 0 to gate the gesture."
+  },
+  {
+    "id": 3,
+    "title": "Auto-Hide Top Chrome on Scroll",
+    "status": "pending",
+    "priority": "medium",
+    "scope": "BrowserScreen.kt -- Column layout containing URL bar, nav row, and WebView",
+    "description": "Track WebView scroll direction and animate the URL bar + navigation row out of view when scrolling down, back into view when scrolling up. Add a NestedScrollConnection to detect scroll deltas. Use animateDpAsState or AnimatedVisibility to collapse/expand the top chrome. The WebView should expand to fill freed space. Chrome should always be visible when isLoading == true or the URL bar is focused. Do NOT hide chrome during fullscreen video."
+  },
+  {
+    "id": 4,
+    "title": "Error Page",
+    "status": "pending",
+    "priority": "medium",
+    "scope": "BrowserScreen.kt -- WebViewClient overrides + new composable",
+    "description": "Override onReceivedError and onReceivedHttpError in the existing WebViewClient. When a main-frame error occurs (check request.isForMainFrame), show a dark-themed error screen with a brief description (e.g. 'No internet connection'), a 'Try again' button calling webView.reload(), and a 'Go home' button loading HOME_URL. Call webView.loadUrl('about:blank') to clear the failed page. Map common errorCode values (ERROR_HOST_LOOKUP, ERROR_CONNECT, ERROR_TIMEOUT, ERROR_IO) to user-friendly messages."
+  },
+  {
+    "id": 5,
+    "title": "Long-Press Link Preview",
+    "status": "pending",
+    "priority": "low",
+    "scope": "BrowserScreen.kt -- WebView setup",
+    "description": "Register a long-click handler on the WebView using setOnLongClickListener. Call webView.hitTestResult to get the touched element. If the result type is SRC_ANCHOR_TYPE or SRC_IMAGE_ANCHOR_TYPE, extract the URL via hitTestResult.extra and show it in a minimal AlertDialog with a selectable Text composable and a single 'Close' button. Use dark theme colors. Return true to consume the event for links, false otherwise."
+  },
+  {
+    "id": 6,
+    "title": "Find in Page",
+    "status": "pending",
+    "priority": "low",
+    "scope": "BrowserScreen.kt -- new composable + WebView API calls",
+    "description": "Add a search IconButton (Icons.Filled.Search) to NavigationBar. When tapped, toggle a showFindBar state. Render a FindBar composable between the nav bar and WebView containing: a TextField for the query, up/down IconButtons calling webView.findNext(false)/findNext(true), a close button that calls webView.clearMatches(). Use webView.findAllAsync(query) on text change with ~300ms debounce. Set a FindListener via webView.setFindListener to display match count (e.g. '3 of 12')."
+  },
+  {
+    "id": 8,
+    "title": "WebView Data Directory Isolation",
+    "status": "pending",
+    "priority": "high",
+    "scope": "MainActivity.kt -- onCreate, before any WebView is created",
+    "description": "Call WebView.setDataDirectorySuffix('ephemeral') early in onCreate, before setContent or any WebView instantiation. Guard with if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) since it's API 28+ and minSdk is 24. This isolates WebView storage into a named directory for more reliable cleanup. Must be called before the first WebView is created or it throws IllegalStateException."
+  },
+  {
+    "id": 9,
+    "title": "Clear WebView Data on Launch",
+    "status": "pending",
+    "priority": "high",
+    "scope": "MainActivity.kt -- onCreate",
+    "description": "Add a clearStaleData() call in onCreate before the WebView is created to handle cases where onStop cleanup didn't complete (OOM kill, force-stop). Should: call CookieManager.getInstance().removeAllCookies(null) and .flush(), call WebStorage.getInstance().deleteAllData(), delete context.cacheDir.resolve('WebView').deleteRecursively(), and if using data directory isolation (feature 8) also delete that directory. Import CookieManager and WebStorage in MainActivity.kt."
+  },
+  {
+    "id": 13,
+    "title": "Desktop Mode Toggle",
+    "status": "pending",
+    "priority": "medium",
+    "scope": "BrowserScreen.kt -- NavigationBar composable + WebView settings",
+    "description": "Add a toggle button to NavigationBar (Icons.Filled.Laptop for desktop, Icons.Filled.PhoneAndroid for mobile). Track isDesktopMode state. When toggled: update webView.settings.userAgentString to either the stored mobile UA or a desktop UA string, set useWideViewPort and loadWithOverviewMode to match, call webView.reload(). Tint the icon with MaterialTheme.colorScheme.primary when desktop mode is active."
+  },
+  {
+    "id": 14,
+    "title": "Page Title in URL Bar",
+    "status": "pending",
+    "priority": "low",
+    "scope": "BrowserScreen.kt -- UrlBar composable + WebChromeClient",
+    "description": "Override onReceivedTitle(view, title) in the existing WebChromeClient to capture the page title into a pageTitle state variable. When the URL bar is not focused, display pageTitle (if non-blank) instead of the raw URL. When the URL bar gains focus, switch to showing the full URL for editing. The lock icon should remain visible in both states."
+  },
+  {
+    "id": 15,
+    "title": "Share Button",
+    "status": "pending",
+    "priority": "low",
+    "scope": "BrowserScreen.kt -- NavigationBar composable",
+    "description": "Add an Icons.Filled.Share IconButton to the NavigationBar row. On tap, launch an ACTION_SEND intent with type 'text/plain' and EXTRA_TEXT set to webView.url. Use Intent.createChooser to show the share sheet. Place it at the end of the nav row. Only enable it when webView.url is non-null and not 'about:blank'."
+  }
+]

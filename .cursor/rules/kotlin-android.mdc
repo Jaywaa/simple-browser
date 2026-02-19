@@ -1,0 +1,14 @@
+---
+description: Kotlin and Android conventions for this project
+globs: "**/*.kt"
+alwaysApply: false
+---
+
+# Kotlin / Android
+
+- Use trailing commas on all multi-line parameter lists and collections.
+- Prefer `apply {}` blocks for configuring objects.
+- Suppress deprecation warnings with `@Suppress("DEPRECATION")` inline, not file-level.
+- Guard API-level calls with `if (Build.VERSION.SDK_INT >= ...)` -- minSdk is 24.
+- WebView operations must happen on the main thread.
+- Never call `handler.proceed()` in `onReceivedSslError` -- always `handler.cancel()`.
