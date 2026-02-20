@@ -24,14 +24,18 @@ import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -86,6 +90,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -103,7 +109,7 @@ const val HOME_URL = "https://search.brave.com"
 private const val DESKTOP_USER_AGENT =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun BrowserScreen(
@@ -324,14 +330,23 @@ fun BrowserScreen(
         webView.findAllAsync(findQuery)
     }
 
-    BackHandler(enabled = isFullscreen || canGoBack) {
-        if (isFullscreen) {
-            customViewCallback?.onCustomViewHidden()
-            customView = null
-            customViewCallback = null
-            activity?.let { setImmersiveMode(it, false) }
-        } else {
-            webView.goBack()
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val isKeyboardOpen = WindowInsets.isImeVisible
+
+    BackHandler(enabled = isFullscreen || isKeyboardOpen || canGoBack) {
+        when {
+            isFullscreen -> {
+                customViewCallback?.onCustomViewHidden()
+                customView = null
+                customViewCallback = null
+                activity?.let { setImmersiveMode(it, false) }
+            }
+            isKeyboardOpen -> {
+                keyboardController?.hide()
+                focusManager.clearFocus()
+            }
+            else -> webView.goBack()
         }
     }
 

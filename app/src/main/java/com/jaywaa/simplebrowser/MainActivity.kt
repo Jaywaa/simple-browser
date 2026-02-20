@@ -21,14 +21,19 @@ import com.jaywaa.simplebrowser.ui.theme.SimpleBrowserTheme
 
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        private var dataDirConfigured = false
+    }
+
     private var webView: WebView? = null
     private var needsSessionRestart = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (!dataDirConfigured && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WebView.setDataDirectorySuffix("ephemeral")
+            dataDirConfigured = true
         }
 
         clearStaleData()
